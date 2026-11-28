@@ -1,95 +1,81 @@
-import { Code2, Palette, Rocket } from 'lucide-react';
+import { Code2, Database, Rocket } from 'lucide-react';
 import React from 'react'
-import { Card, CardContent } from './ui/card';
 
-export default function AboutMe () {
+export default function AboutMe() {
+  const pillars = [
+    {
+      icon: <Code2 className="h-5 w-5 text-primary" />,
+      title: "Predictable, Maintainable Code",
+      description:
+        "Strong grounding in OOP, the Collections Framework, and explicit error handling so services stay easy to reason about and extend.",
+    },
+    {
+      icon: <Database className="h-5 w-5 text-primary" />,
+      title: "Data-First System Design",
+      description:
+        "Designing clean relational schemas, well-structured REST endpoints, and reliable database integrations before scaling up.",
+    },
+    {
+      icon: <Rocket className="h-5 w-5 text-primary" />,
+      title: "End-to-End Ownership",
+      description:
+        "From local development and CI/CD pipelines to multi-environment cloud deployments, I care about how software runs in production.",
+    },
+  ];
 
-    const glassCardItems = [
-        {
-            title: "Experience",
-            content: "9 Months",
-        },
-        {
-            title: "Projects",
-            content: "6+",
-        },
-        // {
-        //     title: "Main Stack",
-        //     content: "Spring Boot, React, MySQL",
-        // },
-    ];
-
-    const features = [
-        {
-        icon: <Code2 className="h-8 w-8 text-primary" />,
-        title: "Clean Code",
-        description: "Writing maintainable, scalable code with best practices and modern standards.",
-        },
-        {
-        icon: <Palette className="h-8 w-8 text-primary" />,
-        title: "Design Focus",
-        description: "Creating beautiful, intuitive interfaces that users love to interact with.",
-        },
-        {
-        icon: <Rocket className="h-8 w-8 text-primary" />,
-        title: "Performance",
-        description: "Optimizing for speed and efficiency to deliver exceptional user experiences.",
-        },
-    ];
   return (
-    <section id='about' className='py-24 relative'>
-        <div className='container mx-auto px-6 mb-20'>
-            <div className='text-center mb-16 animate-fade-in'>
-                <h1 className='text-4xl md:text-6xl font-bold leading-tight text-center'>
-                    About{" "}
-                    <span className='text-gradient'>Me</span>
-                </h1>
-                <p className='text-xl  text-muted-foreground max-w-2xl mx-auto'>I am a full stack developer with a passion for creating beautiful and functional web experiences.</p>
+    <section id="about" className="py-24 relative">
+      <div className="container mx-auto px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
+                01 / About
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                How I Work
+              </h2>
             </div>
-            <div className='grid md:grid-cols-2 gap-12 items-center mb-16'>
-                <div className='space-y-4 animate-fade-in'>
-                    <p className='text-xl text-muted-foreground leading-relaxed'>
-                        With over 5 years of experience in web development, I specialize in building modern,
-                        responsive applications that solve real-world problems. My journey in tech started with
-                        a curiosity for how things work, which evolved into a deep passion for creating digital experiences.
-                    </p>
-                    <p className='text-xl text-muted-foreground leading-relaxed'>
-                        I believe in continuous learning and staying updated with the latest technologies. When I'm not coding, you'll find me exploring new design trends, contributing to open-source, or sharing knowledge with the developer community
-                    </p>
-                </div>
-                <div className='relative'>
-                    <div className='glass-card p-8 rounded-2xl hover-glow'>
-                        <div className='space-y-4 text-lg'>
-                            {
-                                glassCardItems.map((item,index)=>(
-                                    <div className='flex justify-between' key={index}>
-                                        <p className='text-muted-foreground'>{item.title}</p>
-                                        <p className='font-bold text-primary'>{item.content}</p>
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </div>
-                </div>
+            <p className="text-muted-foreground max-w-md text-sm md:text-base">
+              Turning complex workflows into reliable, maintainable backend systems.
+            </p>
+          </div>
+
+          <div className="space-y-12 animate-fade-in">
+            <div className="max-w-3xl space-y-5 text-base md:text-lg text-muted-foreground leading-relaxed">
+              <p>
+                I like understanding how a system behaves end to end—from how data is modeled in the database
+                to how services communicate and recover when something fails. Rather than over-engineering, I
+                focus on writing straightforward code that holds up under real production traffic.
+              </p>
+              <p>
+                Most of my work centers on automating manual processes, replacing brittle third-party
+                dependencies with custom solutions, and setting up clean deployment workflows so teams can ship
+                with confidence.
+              </p>
             </div>
-            <div className='grid md:grid-cols-3 gap-6'>
-                {features.map((feature, index) => (
-                <Card
-                    key={index}
-                    className="glass-card border-border/50 hover-glow transition-all duration-300"
+
+            <div className="grid md:grid-cols-3 gap-8 pt-4">
+              {pillars.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="pt-5 border-t border-border/60 space-y-2.5"
                 >
-                    <CardContent className="p-6 space-y-4">
-                    <div className="p-3 bg-primary/10 rounded-lg w-fit">
-                        {feature.icon}
-                    </div>
-                    <h3 className="text-xl font-semibold">{feature.title}</h3>
-                    <p className="text-muted-foreground">{feature.description}</p>
-                    </CardContent>
-                </Card>
-                ))}
+                  <div className="flex items-center gap-2.5">
+                    {pillar.icon}
+                    <h3 className="text-base font-semibold text-foreground">
+                      {pillar.title}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              ))}
             </div>
+          </div>
         </div>
+      </div>
     </section>
-  )
+  );
 }
- 

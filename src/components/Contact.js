@@ -1,191 +1,207 @@
-import { Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Mail, MapPin, Send } from 'lucide-react';
 import React, { useState } from 'react'
 import { Card, CardContent } from './ui/card';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Button } from './ui/Button';
 import emailjs from '@emailjs/browser';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 
 export default function Contact() {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [subject, setSubject] = useState('');
-    const [message, setMessage] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
 
-    const contactInfo = [
-        {
-        icon: <Mail className="h-5 w-5" />,
-        label: "Email",
-        value: "thayyab1130@gmail.com",
-        href: "mailto:thayyab1130@gmail.com",
-        },
-        {
-            icon: <MapPin className="h-5 w-5" />,
-            label: "Location",
-            value: "chennai, Tamil Nadu, India",
-            href: "#",
-        },
-        // {
-        //   icon: <Phone className="h-5 w-5" />,
-        //   label: "Phone",
-        //   value: "+1 (555) 123-4567",
-        //   href: "tel:+15551234567",
-        // },
-    ];
+  const contactInfo = [
+    {
+      icon: <Mail className="h-5 w-5" />,
+      label: "Email",
+      value: "thayyab1130@gmail.com",
+      href: "mailto:thayyab1130@gmail.com",
+    },
+    {
+      icon: <MapPin className="h-5 w-5" />,
+      label: "Location",
+      value: "Chennai, Tamil Nadu, India",
+      href: null,
+    },
+  ];
 
-    
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const serviceId = "service_asgf98q";
+    const templateId = "template_5ltiieq";
+    const publicKey = "Rd0ThW3oRfq6F11_d";
 
-    const handelSubmit = async (e) => {
-        e.preventDefault();
-        const serviceId="service_asgf98q";
-        const templateId="template_5ltiieq";
-        const publicKey="Rd0ThW3oRfq6F11_d";
+    const templateParams = {
+      name: name,
+      email: email,
+      subject: subject,
+      message: message,
+    };
 
+    emailjs.send(serviceId, templateId, templateParams, publicKey)
+      .then((response) => {
+        console.log('Email sent successfully:', response);
+        setName('');
+        setEmail('');
+        setSubject('');
+        setMessage('');
+        toast.success('Email sent successfully');
+      })
+      .catch((error) => {
+        toast.error('Error sending email');
+        console.error('Error sending email:', error);
+      });
+  };
 
-        const templateParams = {
-            name: name,
-            email: email,
-            subject: subject,
-            message: message,
-        };
-
-        emailjs.send(serviceId, templateId, templateParams, publicKey)
-        .then((response) => {
-            console.log('Email sent successfully:', response);
-            setName('');
-            setEmail('');
-            setSubject('');
-            setMessage('');
-            toast.success('Email sent successfully');
-        })
-        .catch((error) => {
-            toast.error('Error sending email');
-            console.error('Error sending email:', error);
-        });
-
-    }
-
-return (
-    <section id='contact' className='py-24 relative'>  
-        <div className='mx-auto px-6  container'>
-            <div className='max-w-6xl mx-auto'>
-                <div className='text-center mb-16 animate-fade-in'>
-                    <h1 className='text-4xl md:text-6xl font-bold leading-tight mb-4'>
-                        Get In{" "}
-                        <span className='text-gradient'> 
-                            Touch
-                        </span>
-                    </h1>
-                    <p className='text-muted-foreground'>
-                        Have a project in mind? Let's work together to bring your ideas to life.
-                    </p>
-                </div>
-                <div className="grid md:grid-cols-2 gap-12">
-                    <div className="space-y-8">
-                    <div className="space-y-6">
-                        {contactInfo.map((info, index) => (
-                        <Card
-                            key={index}
-                            className="glass-card border-border/50 hover-glow transition-all duration-300 hover:-translate-y-1"
-                        >
-                            <CardContent className="p-6">
-                            <a
-                                href={info.href}
-                                className="flex items-center gap-4 group"
-                            >
-                                <div className="p-3 bg-primary/10 rounded-lg text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                                {info.icon}
-                                </div>
-                                <div>
-                                <p className="text-sm text-muted-foreground">{info.label}</p>
-                                <p className="font-medium">{info.value}</p>
-                                </div>
-                            </a>
-                            </CardContent>
-                        </Card>
-                        ))}
-                    </div>
-
-                    <div className="glass-card p-6 rounded-2xl">
-                        <h3 className="text-xl font-semibold mb-4">Let's Connect</h3>
-                        <p className="text-muted-foreground leading-relaxed">
-                        I'm always open to discussing new projects, creative ideas, or opportunities
-                        to be part of your vision. Feel free to reach out through any of the channels
-                        above or use the contact form.
-                        </p>
-                    </div>
-                    </div>
-
-                    <Card className="glass-card border-border/50">
-                    <CardContent className="p-8">
-                        <form className="space-y-6" onSubmit={(e)=>handelSubmit(e)}>
-                        <div className="space-y-2">
-                            <label htmlFor="name" className="text-sm font-medium">
-                            Name
-                            </label>
-                            <Input
-                            id="name"
-                            placeholder="Your name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="bg-background/50 border-border"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="email" className="text-sm font-medium">
-                            Email
-                            </label>
-                            <Input
-                            id="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="your.email@example.com"
-                            className="bg-background/50 border-border"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="subject" className="text-sm font-medium">
-                            Subject
-                            </label>
-                            <Input
-                            id="subject"
-                            type="text"
-                            value={subject}
-                            onChange={(e) => setSubject(e.target.value)}
-                            placeholder="What's this about?"
-                            className="bg-background/50 border-border"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label htmlFor="message" className="text-sm font-medium">
-                            Message
-                            </label>
-                            <Textarea
-                            id="message"
-                            placeholder="Your message..."
-                            rows={5}
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            className="bg-background/50 border-border resize-none"
-                            />
-                        </div>
-                        <Button
-                            type="submit"
-                            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 group"
-                            size="lg"
-                        >
-                            Send Message
-                            <Send className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                        </Button>
-                        </form>
-                    </CardContent>
-                    </Card>
-                </div>
+  return (
+    <section id="contact" className="py-24 relative">
+      <div className="container mx-auto px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
+                05 / Contact
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                Get In Touch
+              </h2>
             </div>
+            <p className="text-muted-foreground max-w-md text-sm md:text-base">
+              Open to backend engineering roles, freelance projects, or technical discussions.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
+            <div className="md:col-span-5 space-y-6">
+              <div className="space-y-4">
+                {contactInfo.map((info, index) => {
+                  const content = (
+                    <div className="flex items-center gap-4 group">
+                      <div className="p-2.5 bg-secondary/80 border border-border rounded-lg text-primary group-hover:border-primary/40 transition-colors">
+                        {info.icon}
+                      </div>
+                      <div>
+                        <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                          {info.label}
+                        </p>
+                        <p className="font-medium text-foreground">{info.value}</p>
+                      </div>
+                    </div>
+                  );
+
+                  return (
+                    <Card
+                      key={index}
+                      className="glass-card border-border/80 hover:border-border transition-colors duration-200"
+                    >
+                      <CardContent className="p-5">
+                        {info.href ? (
+                          <a href={info.href} className="block">
+                            {content}
+                          </a>
+                        ) : (
+                          content
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl bg-card/70 border border-border/80 p-6 space-y-3">
+                <h3 className="text-base font-semibold text-foreground">
+                  Let&apos;s Connect
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Looking for a backend developer experienced in Java, Spring Boot, Python (FastAPI),
+                  and AWS? Send a message using the form or reach out directly via email.
+                </p>
+              </div>
+            </div>
+
+            <div className="md:col-span-7">
+              <Card className="glass-card border-border/80">
+                <CardContent className="p-6 md:p-8">
+                  <form className="space-y-5" onSubmit={handleSubmit}>
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <label htmlFor="name" className="text-sm font-medium text-foreground">
+                          Name
+                        </label>
+                        <Input
+                          id="name"
+                          placeholder="Your name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="bg-background/60 border-border"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label htmlFor="email" className="text-sm font-medium text-foreground">
+                          Email
+                        </label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="your.email@example.com"
+                          className="bg-background/60 border-border"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label htmlFor="subject" className="text-sm font-medium text-foreground">
+                        Subject
+                      </label>
+                      <Input
+                        id="subject"
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder="What's this about?"
+                        className="bg-background/60 border-border"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label htmlFor="message" className="text-sm font-medium text-foreground">
+                        Message
+                      </label>
+                      <Textarea
+                        id="message"
+                        placeholder="Your message..."
+                        rows={5}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        className="bg-background/60 border-border resize-none"
+                        required
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      className="w-full border-orange-500 text-orange-500 bg-transparent hover:bg-orange-500/10 hover:text-orange-400 font-medium group"
+                      size="lg"
+                    >
+                      Send Message
+                      <Send className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
+      </div>
     </section>
   )
 }

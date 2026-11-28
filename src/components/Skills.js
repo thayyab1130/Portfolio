@@ -2,71 +2,68 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { cn } from '../lib/utils';
-import { Star } from 'lucide-react';
 
 export default function Skills() {
-     const skillCategories = [
-  {
-    title: "Frontend",
-    skills: [
-      { name: "React", stared: true },
-      { name: "JavaScript", stared: true },
-      { name: "Tailwind CSS", stared: false },
-      { name: "HTML5", stared: false },
-      { name: "CSS3", stared: false },
-      { name: "Redux", stared: false },
-    //   { name: "Zustand", stared: false },
-      //   { name: "TypeScript", stared: false },
-      //   { name: "Next.js", stared: false },
-      //   { name: "Vue.js", stared: false },
-    ],
-  },
-  {
-    title: "Backend",
-    skills: [
-      { name: "Java", stared: true},
-      { name: "Spring Boot", stared: true },
-      { name: "MySQL", stared: true },
-      { name: "Node.js", stared: false },
-      { name: "Express", stared: false },
-      { name: "Prisma", stared: false },
-      { name: "REST APIs", stared: false },
-      
-      //   { name: "Python", stared: false },
-    //   { name: "Django", stared: false },
-    //   { name: "PostgreSQL", stared: false },
-    //   { name: "MongoDB", stared: false },
-    //   { name: "GraphQL", stared: false },
-    //   { name: "Supabase", stared: false },
-    ],
-  },
-  {
-    title: "Tools & Others",
-    skills: [
-      { name: "Git", stared: true },
-      { name: "Postman", stared: true },
-      { name: "VS Code", stared: false },
-      { name: "AWS", stared: false },
-      { name: "Vercel", stared: false },
-      { name: "Figma", stared: false },
-      { name: "Agile", stared: false },
-      //   { name: "Jest", stared: false },
-      //   { name: "CI/CD", stared: false },
-      //   { name: "Docker", stared: false },
-    ],
-  },
-];
+  const skillCategories = [
+    {
+      title: "Backend & APIs",
+      description: "Server-side frameworks, API design, and core language fundamentals.",
+      skills: [
+        { name: "Java", core: true },
+        { name: "Spring Boot", core: true },
+        { name: "Python", core: true },
+        { name: "FastAPI", core: true },
+        { name: "REST APIs", core: true },
+        { name: "OOP & Collections", core: false },
+        { name: "Node.js", core: false },
+        { name: "Express", core: false },
+      ],
+    },
+    {
+      title: "Databases & Cloud",
+      description: "Relational data modeling, AWS services, and deployment pipelines.",
+      skills: [
+        { name: "SQL", core: true },
+        { name: "MySQL", core: true },
+        { name: "AWS RDS", core: true },
+        { name: "AWS Lambda", core: false },
+        { name: "ECS & ECR", core: false },
+        { name: "S3 / SQS / SES", core: false },
+        { name: "CI/CD Pipelines", core: false },
+        { name: "Prisma", core: false },
+      ],
+    },
+    {
+      title: "Frontend & Tooling",
+      description: "Client interfaces, version control, and API testing.",
+      skills: [
+        { name: "React", core: true },
+        { name: "JavaScript", core: true },
+        { name: "Tailwind CSS", core: false },
+        { name: "HTML5 & CSS3", core: false },
+        { name: "Redux", core: false },
+        { name: "Git", core: true },
+        { name: "Postman", core: false },
+        { name: "Web Scraping", core: false },
+      ],
+    },
+  ];
 
   return (
     <section id="skills" className="py-24 relative">
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16 animate-fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Skills & <span className="text-gradient">Technologies</span>
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              My technical toolkit for building modern, scalable applications.
+          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
+                04 / Skills
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+                Skills &amp; Technologies
+              </h2>
+            </div>
+            <p className="text-muted-foreground max-w-md text-sm md:text-base">
+              Core languages, frameworks, and cloud infrastructure I use in production.
             </p>
           </div>
 
@@ -74,36 +71,34 @@ export default function Skills() {
             {skillCategories.map((category, index) => (
               <Card
                 key={index}
-                className="glass-card border-border/50 hover-glow transition-all duration-300"
+                className="glass-card border-border/80 hover:border-border transition-colors duration-200 flex flex-col justify-between"
               >
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-primary">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-semibold text-foreground">
                     {category.title}
                   </CardTitle>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {category.description}
+                  </p>
                 </CardHeader>
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {category.skills.map((skill, i) => (
                       <Badge
                         key={i}
-                        variant="stared"
+                        variant="secondary"
                         className={cn(
-                            "cursor-default text-sm px-3 py-1 transition-colors hover:bg-primary hover:text-primary-foreground  bg-secondary font-bold",
-                            skill.stared ?"border-2 border-orange-600 text-gradient text-orange-600":
-                            "bg-secondary ",
+                          "cursor-default text-xs px-3 py-1.5 font-medium border transition-colors",
+                          skill.core
+                            ? "bg-secondary/90 border-border text-foreground"
+                            : "bg-background/60 border-border/60 text-muted-foreground hover:text-foreground"
                         )}
-                        >
-                        {
-                            skill.stared && (
-                                <>
-                                <Star size={14} className=' fill-current '/>
-                                &nbsp;
-                                </>
-                            )
-                        }
+                      >
+                        {skill.core && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary mr-2 inline-block" />
+                        )}
                         {skill.name}
-                        </Badge>
-
+                      </Badge>
                     ))}
                   </div>
                 </CardContent>
@@ -113,5 +108,5 @@ export default function Skills() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -4,29 +4,24 @@ import { Button } from "./ui/Button";
 import { toast } from 'react-toastify';
 
 export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const[isScrolled,setIsScrolled]=useState(false);
-  const[isMobileMenuOpen,setIsMobileMenuOpen]=useState(false);
-  
-  const myName = process.env.REACT_APP_MY_NAME;
+  const myName = process.env.REACT_APP_MY_NAME || "Mohammed Thayyab";
   const baseUrl = process.env.REACT_APP_BASE_URL;
 
-  useEffect(()=>{
-    console.log("baseurl : ",baseUrl);
-  },[])
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
 
-  useEffect(()=>{
-    const handleScorll=()=>{
-      const offset=window.scrollY;
-      setIsScrolled(offset>50);   
-    }
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    window.addEventListener('scroll',handleScorll);
-    return()=> window.removeEventListener('scroll',handleScorll);
-  },[])
-
-   const navLinks = [
+  const navLinks = [
     { name: "About", href: "#about" },
+    { name: "Experience", href: "#experience" },
     { name: "Projects", href: "#projects" },
     { name: "Skills", href: "#skills" },
     { name: "Contact", href: "#contact" },
@@ -35,8 +30,7 @@ export default function Navbar() {
   const openResume = () => {
     const resumeUrl = `${baseUrl}/resume/Mohammed_thayyab_resume_full.pdf`;
     try {
-      window.open(resumeUrl, "_blank");
-      console.log("Resume opened successfully");
+      window.open(resumeUrl, "_blank", "noopener,noreferrer");
     } catch (error) {
       console.error("Failed to open resume:", error);
       toast.error("Failed to open resume. Please try again later.");
@@ -44,60 +38,72 @@ export default function Navbar() {
   };
 
   return (
-    <nav 
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 
-        ${
-          isScrolled || isMobileMenuOpen ? "glass-card shadow-lg" : "bg-transparent"
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled || isMobileMenuOpen
+          ? "bg-background/85 backdrop-blur-md border-b border-border/80"
+          : "bg-transparent border-b border-transparent"
       }`}
     >
-
       <div className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <a href="#" className="text-2xl font-bold">
-            {/* <span className="text-gradient">Portfolio</span> */}
-            <span className="text-gradient">{myName}</span>
-            {/* <span className="text-gradient">Nothing</span> */}
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <a
+            href="#top"
+            className="text-lg font-bold tracking-tight text-foreground hover:text-primary transition-colors"
+          >
+            {myName}
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                className="text-muted-foreground hover:text-primary transition-colors duration-300"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
               >
                 {link.name}
               </a>
             ))}
-            <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-border bg-card/60 hover:bg-secondary text-foreground font-medium"
+              onClick={openResume}
+            >
               Resume
             </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-foreground"
+            type="button"
+            aria-label="Toggle navigation menu"
+            className="md:hidden text-foreground p-1"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 space-y-4 animate-fade-in">
+          <div className="md:hidden mt-4 pb-4 pt-2 border-t border-border/60 space-y-3 animate-fade-in">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                className="block text-muted-foreground hover:text-primary transition-colors"
+                className="block py-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {link.name}
               </a>
             ))}
-            <Button variant="default" className="w-full bg-primary text-primary-foreground" onClick={openResume}>
+            <Button
+              variant="outline"
+              className="w-full border-border bg-card/60 hover:bg-secondary text-foreground"
+              onClick={openResume}
+            >
               Resume
             </Button>
           </div>

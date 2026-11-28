@@ -36,13 +36,17 @@ export default function Projects() {
     <section id='projects' className='py-24 relative'>
         <div className='mx-auto px-6 container'>
             <div className='max-w-6xl mx-auto'>
-                <div className='text-center mb-16 animate-fade-in'>
-                    <h1 className='text-4xl md:text-6xl font-bold mb-4'>
-                        Featured
-                        <span className='text-gradient'> Projects</span>
-                    </h1>
-                    <p className='text-xl  text-muted-foreground max-w-2xl mx-auto'>
-                        Take a look at some of my featured projects below.
+                <div className='mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in'>
+                    <div>
+                        <p className='text-xs font-mono uppercase tracking-widest text-primary mb-2'>
+                            03 / Projects
+                        </p>
+                        <h2 className='text-3xl md:text-4xl font-bold tracking-tight'>
+                            Featured Projects
+                        </h2>
+                    </div>
+                    <p className='text-muted-foreground max-w-md text-sm md:text-base'>
+                        Selected personal and full-stack applications built outside of work.
                     </p>
                 </div>
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in'>
