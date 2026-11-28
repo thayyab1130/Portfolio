@@ -1,5 +1,6 @@
 import { Code2, Database, Rocket } from 'lucide-react';
 import React from 'react'
+import { Reveal } from './ui/Reveal';
 
 export default function AboutMe() {
   const pillars = [
@@ -27,7 +28,7 @@ export default function AboutMe() {
     <section id="about" className="py-24 relative">
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+          <Reveal className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
                 01 / About
@@ -39,10 +40,10 @@ export default function AboutMe() {
             <p className="text-muted-foreground max-w-md text-sm md:text-base">
               Turning complex workflows into reliable, maintainable backend systems.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="space-y-12 animate-fade-in">
-            <div className="max-w-3xl space-y-5 text-base md:text-lg text-muted-foreground leading-relaxed">
+          <div className="space-y-12">
+            <Reveal delay={80} className="max-w-3xl space-y-5 text-base md:text-lg text-muted-foreground leading-relaxed">
               <p>
                 I like understanding how a system behaves end to end—from how data is modeled in the database
                 to how services communicate and recover when something fails. Rather than over-engineering, I
@@ -53,12 +54,13 @@ export default function AboutMe() {
                 dependencies with custom solutions, and setting up clean deployment workflows so teams can ship
                 with confidence.
               </p>
-            </div>
+            </Reveal>
 
             <div className="grid md:grid-cols-3 gap-8 pt-4">
-              {pillars.map((pillar) => (
-                <div
+              {pillars.map((pillar, index) => (
+                <Reveal
                   key={pillar.title}
+                  delay={index * 80}
                   className="pt-5 border-t border-border/60 space-y-2.5"
                 >
                   <div className="flex items-center gap-2.5">
@@ -70,7 +72,7 @@ export default function AboutMe() {
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {pillar.description}
                   </p>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
