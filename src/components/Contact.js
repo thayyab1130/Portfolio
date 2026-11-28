@@ -6,6 +6,7 @@ import { Textarea } from './ui/textarea';
 import { Button } from './ui/Button';
 import emailjs from '@emailjs/browser';
 import { toast } from 'react-toastify';
+import { Reveal } from './ui/Reveal';
 
 export default function Contact() {
   const [name, setName] = useState('');
@@ -60,7 +61,7 @@ export default function Contact() {
     <section id="contact" className="py-24 relative">
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+          <Reveal className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
                 05 / Contact
@@ -72,10 +73,10 @@ export default function Contact() {
             <p className="text-muted-foreground max-w-md text-sm md:text-base">
               Open to backend engineering roles, freelance projects, or technical discussions.
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
-            <div className="md:col-span-5 space-y-6">
+            <Reveal delay={60} className="md:col-span-5 space-y-6">
               <div className="space-y-4">
                 {contactInfo.map((info, index) => {
                   const content = (
@@ -120,9 +121,9 @@ export default function Contact() {
                   and AWS? Send a message using the form or reach out directly via email.
                 </p>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="md:col-span-7">
+            <Reveal delay={140} className="md:col-span-7">
               <Card className="glass-card border-border/80">
                 <CardContent className="p-6 md:p-8">
                   <form className="space-y-5" onSubmit={handleSubmit}>
@@ -198,7 +199,7 @@ export default function Contact() {
                   </form>
                 </CardContent>
               </Card>
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>
