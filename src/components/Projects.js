@@ -3,6 +3,7 @@ import { Button } from './ui/Button'
 import { ExternalLink, Github } from 'lucide-react'
 import { Card, CardContent, CardFooter, CardHeader } from './ui/card'
 import { Badge } from './ui/badge';
+import { Reveal } from './ui/Reveal';
 
 export default function Projects() {
     const projects = [
@@ -36,7 +37,7 @@ export default function Projects() {
     <section id='projects' className='py-24 relative'>
         <div className='mx-auto px-6 container'>
             <div className='max-w-6xl mx-auto'>
-                <div className='mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in'>
+                <Reveal className='mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4'>
                     <div>
                         <p className='text-xs font-mono uppercase tracking-widest text-primary mb-2'>
                             03 / Projects
@@ -48,12 +49,12 @@ export default function Projects() {
                     <p className='text-muted-foreground max-w-md text-sm md:text-base'>
                         Selected personal and full-stack applications built outside of work.
                     </p>
-                </div>
-                <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in'>
+                </Reveal>
+                <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
                     {projects.map((project, index) => (
+                    <Reveal key={index} delay={index * 90} className="flex">
                     <Card
-                        key={index}
-                        className="glass-card border-border/50 overflow-hidden group hover-glow transition-all duration-500 hover:-translate-y-1"
+                    className="glass-card border-border/50 overflow-hidden group hover-glow transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between w-full"
                     >
                         <CardHeader className="p-0">
                         <div className="relative overflow-hidden aspect-video">
@@ -111,6 +112,7 @@ export default function Projects() {
                         
                         </CardFooter>
                     </Card>
+                    </Reveal>
                     ))}
                 </div>
             </div>

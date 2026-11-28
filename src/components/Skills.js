@@ -2,6 +2,7 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { cn } from '../lib/utils';
+import { Reveal } from './ui/Reveal';
 
 export default function Skills() {
   const skillCategories = [
@@ -53,7 +54,7 @@ export default function Skills() {
     <section id="skills" className="py-24 relative">
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4 animate-fade-in">
+          <Reveal className="mb-12 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-primary mb-2">
                 04 / Skills
@@ -65,13 +66,13 @@ export default function Skills() {
             <p className="text-muted-foreground max-w-md text-sm md:text-base">
               Core languages, frameworks, and cloud infrastructure I use in production.
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid md:grid-cols-3 gap-6">
             {skillCategories.map((category, index) => (
+              <Reveal key={index} delay={index * 80} className="flex">
               <Card
-                key={index}
-                className="glass-card border-border/80 hover:border-border transition-colors duration-200 flex flex-col justify-between"
+                className="glass-card border-border/80 hover:border-border transition-colors duration-200 flex flex-col justify-between w-full"
               >
                 <CardHeader className="pb-4">
                   <CardTitle className="text-lg font-semibold text-foreground">
@@ -88,10 +89,10 @@ export default function Skills() {
                         key={i}
                         variant="secondary"
                         className={cn(
-                          "cursor-default text-xs px-3 py-1.5 font-medium border transition-colors",
+                          "cursor-default text-xs px-3 py-1.5 font-medium border transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm",
                           skill.core
-                            ? "bg-secondary/90 border-border text-foreground"
-                            : "bg-background/60 border-border/60 text-muted-foreground hover:text-foreground"
+                            ? "bg-secondary/90 border-border text-foreground hover:border-primary/50"
+                            : "bg-background/60 border-border/60 text-muted-foreground hover:text-foreground hover:border-border"
                         )}
                       >
                         {skill.core && (
@@ -103,6 +104,7 @@ export default function Skills() {
                   </div>
                 </CardContent>
               </Card>
+              </Reveal>
             ))}
           </div>
         </div>
