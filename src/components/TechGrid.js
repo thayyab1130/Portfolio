@@ -1,25 +1,21 @@
 import React, { useEffect, useRef } from 'react';
 
 // ─── Configurable Constants ───────────────────────────────────────────────────
-const DOT_SPACING     = 44;     // px between dot home positions
-const DOT_RADIUS      = 1.5;    // base dot radius in px
-const DOT_OPACITY     = 0.13;   // base dot opacity (dim)
-const SPRING_K        = 0.07;   // spring stiffness — higher = snappier return
-const SPRING_DAMPING  = 0.74;   // velocity damping — lower = more overshoot
-const PTR_RADIUS      = 130;    // px radius of pointer influence
-const PUSH_STRENGTH   = 26;     // max dot displacement in px
-const DRAG_MULT       = 1.8;    // push radius + strength multiplier while dragging
-const TRAIL_MAX       = 22;     // number of trail samples stored
-const TRAIL_GLOW_R    = 8;      // radius of each trail glow circle
-const SW_SPEED        = 5;      // px/frame shockwave ring expands
-const SW_MAX_R        = 340;    // shockwave dies at this radius
-const SW_WIDTH        = 44;     // ring thickness that pushes dots
-const AMB_AMP         = 1.1;    // px amplitude of ambient drift
-const MOBILE_SPACING  = 62;     // larger spacing on screens narrower than 600px
-const SETTLE_IDLE_MS  = 3000;   // ms of no pointer before throttle
-const SETTLE_FPS      = 12;     // fps to throttle to when settled
+const COUNT_DESKTOP    = 90;    // particle count on desktop
+const COUNT_MOBILE     = 40;    // particle count on mobile
+const MAX_DIST         = 150;   // px — max distance to draw a connecting line
+const BASE_SPEED       = 0.16;  // px/frame natural drift speed
+const DOT_RADIUS       = 2.2;   // base particle radius
+const DOT_OPACITY      = 0.30;  // base particle opacity (white)
+const LINE_OPACITY     = 0.15;  // max line opacity at zero distance
+const PTR_RADIUS       = 115;   // px — pointer influence radius
+const PTR_REPEL        = 0.28;  // repel force (keep low — subtle nudge)
+const CLICK_RADIUS     = 190;   // px — radius of click shockwave
+const CLICK_FORCE      = 0.55;  // velocity impulse on click
+const DAMPING          = 0.994; // per-frame velocity damping
+const MAX_SPEED        = 1.0;   // px/frame speed cap
 
-// Orange matching --primary hsl(20,95%,58%) = rgb(252,101,13)
+// Orange: --primary hsl(20,95%,58%) = rgb(252,101,13)
 const OR = { r: 252, g: 101, b: 13 };
 const orStr = (a) => `rgba(${OR.r},${OR.g},${OR.b},${a.toFixed(3)})`;
 // ─────────────────────────────────────────────────────────────────────────────
@@ -32,235 +28,205 @@ export default function TechGrid() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768 ||
+      ('ontouchstart' in window && !window.matchMedia('(pointer:fine)').matches);
 
-    // ── State ─────────────────────────────────────────────────────────────────
-    let dots = [];
-    let trail = [];
-    let shockwaves = [];
+    let particles = [];
     let ptr = { x: -9999, y: -9999 };
-    let isDragging = false;
-    let lastActive = 0;
     let raf = null;
-    let settled = false;
-    let lastThrottleTs = 0;
+    let W = 0, H = 0;
 
     // ── Canvas setup ──────────────────────────────────────────────────────────
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
+      W = window.innerWidth;
+      H = window.innerHeight;
       canvas.width  = W * dpr;
       canvas.height = H * dpr;
       canvas.style.width  = W + 'px';
       canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buildDots();
+      buildParticles();
     }
 
-    function buildDots() {
-      dots = [];
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const sp = W < 600 ? MOBILE_SPACING : DOT_SPACING;
-      const cols = Math.ceil(W / sp) + 1;
-      const rows = Math.ceil(H / sp) + 1;
-      const ox = (W - (cols - 1) * sp) / 2;
-      const oy = (H - (rows - 1) * sp) / 2;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          dots.push({
-            hx: ox + c * sp, hy: oy + r * sp,
-            ox: 0, oy: 0, vx: 0, vy: 0,
-            gi: c, gj: r,
-            inf: 0, // influence 0–1 for draw pass
-          });
-        }
+    function buildParticles() {
+      const count = isMobile ? COUNT_MOBILE : COUNT_DESKTOP;
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = BASE_SPEED * (0.6 + Math.random() * 0.9);
+        particles.push({
+          x:  Math.random() * W,
+          y:  Math.random() * H,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r:  DOT_RADIUS * (0.7 + Math.random() * 0.5),
+        });
       }
     }
 
     // ── Static draw (reduced-motion) ──────────────────────────────────────────
     function drawStatic() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      ctx.fillStyle = `rgba(255,255,255,${DOT_OPACITY})`;
-      ctx.beginPath();
-      for (const d of dots) {
-        ctx.moveTo(d.hx + DOT_RADIUS, d.hy);
-        ctx.arc(d.hx, d.hy, DOT_RADIUS, 0, Math.PI * 2);
+      ctx.clearRect(0, 0, W, H);
+      // Draw lines between close particles
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx   = particles[i].x - particles[j].x;
+          const dy   = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > MAX_DIST) continue;
+          const a = (1 - dist / MAX_DIST) * LINE_OPACITY;
+          ctx.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
       }
-      ctx.fill();
+      // Draw dots
+      ctx.fillStyle = `rgba(255,255,255,${DOT_OPACITY})`;
+      for (const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // ── Main animation loop ───────────────────────────────────────────────────
-    function draw(ts) {
+    function draw() {
       raf = requestAnimationFrame(draw);
       if (document.hidden) return;
 
-      // Throttle frame rate when settled
-      if (settled) {
-        if (ts - lastThrottleTs < 1000 / SETTLE_FPS) return;
-        lastThrottleTs = ts;
-      }
-
-      const W = window.innerWidth;
-      const H = window.innerHeight;
       ctx.clearRect(0, 0, W, H);
 
-      const radius   = isDragging ? PTR_RADIUS * DRAG_MULT  : PTR_RADIUS;
-      const strength = isDragging ? PUSH_STRENGTH * DRAG_MULT : PUSH_STRENGTH;
-
-      // ── Physics update pass ──────────────────────────────────────────────
-      let totalKE = 0;
-
-      for (const d of dots) {
-        const wx = d.hx + d.ox;
-        const wy = d.hy + d.oy;
-
-        // Pointer influence
-        const dx = wx - ptr.x;
-        const dy = wy - ptr.y;
+      // ── Physics ───────────────────────────────────────────────────────────
+      for (const p of particles) {
+        // Pointer repel
+        const dx   = p.x - ptr.x;
+        const dy   = p.y - ptr.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        let inf = 0;
-        if (dist < radius && dist > 0.5) {
-          inf = (1 - dist / radius) ** 2;
-          d.vx += (dx / dist) * strength * inf * 0.15;
-          d.vy += (dy / dist) * strength * inf * 0.15;
+        if (dist < PTR_RADIUS && dist > 0.5) {
+          const f = (1 - dist / PTR_RADIUS) ** 2 * PTR_REPEL;
+          p.vx += (dx / dist) * f * 0.05;
+          p.vy += (dy / dist) * f * 0.05;
         }
-        d.inf = inf;
 
-        // Shockwave forces
-        for (const sw of shockwaves) {
-          const sdx = wx - sw.x;
-          const sdy = wy - sw.y;
-          const sdist = Math.sqrt(sdx * sdx + sdy * sdy);
-          const ringDist = Math.abs(sdist - sw.r);
-          if (ringDist < SW_WIDTH && sdist > 0.5) {
-            const fi = (1 - ringDist / SW_WIDTH) ** 2 * sw.opacity;
-            d.vx += (sdx / sdist) * fi * 22;
-            d.vy += (sdy / sdist) * fi * 22;
+        // Damping + speed floor + speed cap
+        p.vx *= DAMPING;
+        p.vy *= DAMPING;
+        const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+        // Never let a particle fully stop — restore to natural drift speed
+        const minSpd = BASE_SPEED * 0.65;
+        if (spd < minSpd) {
+          if (spd > 0.001) {
+            p.vx = (p.vx / spd) * minSpd;
+            p.vy = (p.vy / spd) * minSpd;
+          } else {
+            const a = Math.random() * Math.PI * 2;
+            p.vx = Math.cos(a) * minSpd;
+            p.vy = Math.sin(a) * minSpd;
           }
         }
+        if (spd > MAX_SPEED) { p.vx = (p.vx / spd) * MAX_SPEED; p.vy = (p.vy / spd) * MAX_SPEED; }
 
-        // Ambient drift (sine wave keyed by grid position)
-        const phase = d.gi * 0.42 + d.gj * 0.31;
-        const aTx = Math.sin(ts * 0.00028 + phase) * AMB_AMP;
-        const aTy = Math.cos(ts * 0.00019 + phase * 1.17) * AMB_AMP;
-        if (inf < 0.04) {
-          d.vx += (aTx - d.ox) * 0.0014;
-          d.vy += (aTy - d.oy) * 0.0014;
-        }
+        // Move
+        p.x += p.vx;
+        p.y += p.vy;
 
-        // Spring toward home
-        d.vx += -SPRING_K * d.ox;
-        d.vy += -SPRING_K * d.oy;
-
-        // Damping + integrate
-        d.vx *= SPRING_DAMPING;
-        d.vy *= SPRING_DAMPING;
-        d.ox += d.vx;
-        d.oy += d.vy;
-
-        totalKE += d.vx * d.vx + d.vy * d.vy;
+        // Wrap edges
+        if (p.x < -20)    p.x = W + 20;
+        if (p.x > W + 20) p.x = -20;
+        if (p.y < -20)    p.y = H + 20;
+        if (p.y > H + 20) p.y = -20;
       }
 
-      // ── Draw dim dots (single batch) ─────────────────────────────────────
+      // ── Draw connecting lines ─────────────────────────────────────────────
+      ctx.lineWidth = 0.6;
       ctx.shadowBlur = 0;
-      ctx.fillStyle = `rgba(255,255,255,${DOT_OPACITY})`;
-      ctx.beginPath();
-      for (const d of dots) {
-        if (d.inf < 0.04) {
-          const wx = d.hx + d.ox;
-          const wy = d.hy + d.oy;
-          ctx.moveTo(wx + DOT_RADIUS, wy);
-          ctx.arc(wx, wy, DOT_RADIUS, 0, Math.PI * 2);
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const b    = particles[j];
+          const dx   = a.x - b.x;
+          const dy   = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > MAX_DIST) continue;
+
+          // Check if either particle is near pointer — tint line orange
+          const lineAlpha = (1 - dist / MAX_DIST) * LINE_OPACITY;
+          const dax = a.x - ptr.x, day = a.y - ptr.y;
+          const dbx = b.x - ptr.x, dby = b.y - ptr.y;
+          const infA = Math.sqrt(dax * dax + day * day) < PTR_RADIUS;
+          const infB = Math.sqrt(dbx * dbx + dby * dby) < PTR_RADIUS;
+          const lineColor = (infA || infB)
+            ? orStr(lineAlpha * 1.4)
+            : `rgba(255,255,255,${lineAlpha.toFixed(3)})`;
+
+          ctx.strokeStyle = lineColor;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
         }
       }
-      ctx.fill();
 
-      // ── Draw glowing dots (individual, with shadow) ───────────────────────
-      for (const d of dots) {
-        if (d.inf < 0.04) continue;
-        const wx = d.hx + d.ox;
-        const wy = d.hy + d.oy;
-        const r  = DOT_RADIUS + d.inf * 2.5;
-        const op = DOT_OPACITY + d.inf * 0.65;
+      // ── Draw particles ────────────────────────────────────────────────────
+      for (const p of particles) {
+        let inf = 0;
+        const dx   = p.x - ptr.x;
+        const dy   = p.y - ptr.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < PTR_RADIUS) inf = (1 - dist / PTR_RADIUS) ** 2;
 
-        ctx.shadowBlur  = 6 + d.inf * 14;
-        ctx.shadowColor = orStr(d.inf * 0.85);
-        ctx.fillStyle   = orStr(op);
-        ctx.beginPath();
-        ctx.arc(wx, wy, r, 0, Math.PI * 2);
-        ctx.fill();
+        if (inf > 0.08) {
+          const r = p.r + inf * 2.2;
+          ctx.shadowBlur  = 5 + inf * 12;
+          ctx.shadowColor = orStr(inf * 0.65);
+          ctx.fillStyle   = orStr(DOT_OPACITY + inf * 0.60);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.fillStyle = `rgba(255,255,255,${DOT_OPACITY})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      ctx.shadowBlur = 0;
-
-      // ── Draw trail ────────────────────────────────────────────────────────
-      const trailMult = isDragging ? 1.6 : 1;
-      for (let i = 0; i < trail.length; i++) {
-        const t = trail[i];
-        const pct = i / trail.length;
-        const a  = pct * 0.32 * trailMult;
-        const tr = TRAIL_GLOW_R * pct * trailMult;
-        if (tr < 0.5) continue;
-        const g = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, tr);
-        g.addColorStop(0, orStr(a));
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, tr, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-      }
-
-      // ── Draw shockwaves ───────────────────────────────────────────────────
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        const prog = sw.r / SW_MAX_R;
-        const a = sw.opacity * (1 - prog * 0.6);
-
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ctx.strokeStyle = orStr(a * 0.55);
-        ctx.lineWidth   = 2;
-        ctx.shadowBlur  = 12;
-        ctx.shadowColor = orStr(a * 0.4);
-        ctx.stroke();
-        ctx.shadowBlur  = 0;
-
-        sw.r       += SW_SPEED;
-        sw.opacity *= 0.967;
-        if (sw.r > SW_MAX_R || sw.opacity < 0.01) shockwaves.splice(i, 1);
-      }
-
-      // ── Settle detection ──────────────────────────────────────────────────
-      const idleMs = Date.now() - lastActive;
-      settled = idleMs > SETTLE_IDLE_MS && totalKE / dots.length < 0.0001;
     }
 
     // ── Event handlers ────────────────────────────────────────────────────────
-    function resume() {
-      lastActive = Date.now();
-      settled = false;
-    }
-
     function onPointerMove(e) {
       ptr.x = e.clientX;
       ptr.y = e.clientY;
-      trail.push({ x: e.clientX, y: e.clientY });
-      if (trail.length > TRAIL_MAX) trail.shift();
-      resume();
+    }
+
+    function onPointerLeave() {
+      ptr.x = -9999;
+      ptr.y = -9999;
+    }
+
+    function onPointerUp(e) {
+      if (e.pointerType !== 'mouse') onPointerLeave();
     }
 
     function onPointerDown(e) {
       ptr.x = e.clientX;
       ptr.y = e.clientY;
-      isDragging = true;
-      shockwaves.push({ x: e.clientX, y: e.clientY, r: 1, opacity: 1 });
-      resume();
-    }
-
-    function onPointerUp() {
-      isDragging = false;
-      trail = [];
+      // Shockwave: radial velocity impulse to all nearby particles
+      for (const p of particles) {
+        const dx   = p.x - e.clientX;
+        const dy   = p.y - e.clientY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < CLICK_RADIUS && dist > 0.5) {
+          const f = (1 - dist / CLICK_RADIUS) ** 2 * CLICK_FORCE;
+          p.vx += (dx / dist) * f;
+          p.vy += (dy / dist) * f;
+        }
+      }
     }
 
     function onResize() {
@@ -268,12 +234,7 @@ export default function TechGrid() {
       if (reduced) drawStatic();
     }
 
-    function onVisibility() {
-      if (!document.hidden) resume();
-    }
-
     // ── Init ──────────────────────────────────────────────────────────────────
-    lastActive = Date.now();
     resize();
 
     if (reduced) {
@@ -282,19 +243,21 @@ export default function TechGrid() {
       raf = requestAnimationFrame(draw);
     }
 
-    window.addEventListener('pointermove',      onPointerMove,  { passive: true });
-    window.addEventListener('pointerdown',      onPointerDown,  { passive: true });
-    window.addEventListener('pointerup',        onPointerUp,    { passive: true });
-    window.addEventListener('resize',           onResize);
-    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pointermove',   onPointerMove,  { passive: true });
+    window.addEventListener('pointerdown',   onPointerDown,  { passive: true });
+    window.addEventListener('pointerup',     onPointerUp,    { passive: true });
+    window.addEventListener('pointercancel', onPointerUp,    { passive: true });
+    window.addEventListener('resize',        onResize);
+    document.addEventListener('mouseleave',  onPointerLeave);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove',      onPointerMove);
-      window.removeEventListener('pointerdown',      onPointerDown);
-      window.removeEventListener('pointerup',        onPointerUp);
-      window.removeEventListener('resize',           onResize);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pointermove',   onPointerMove);
+      window.removeEventListener('pointerdown',   onPointerDown);
+      window.removeEventListener('pointerup',     onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('resize',        onResize);
+      document.removeEventListener('mouseleave',  onPointerLeave);
     };
   }, []);
 
