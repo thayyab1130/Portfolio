@@ -1,70 +1,115 @@
-# Getting Started with Create React App
+# Portfolio — Personal Maintenance & Docs
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Personal portfolio website built with React and Tailwind CSS, hosted on Vercel.
 
-## Available Scripts
+- **Live URL:** https://portfolio-eosin-omega-30.vercel.app/
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Framework:** React 19 (`react-scripts` 5.0.1 / Create React App) + `react-router-dom` v7
+- **Styling & UI:** Tailwind CSS v3, `lucide-react`, `react-toastify`, custom UI primitives in `src/components/ui/`
+- **Contact Form:** [EmailJS](https://www.emailjs.com/) (`@emailjs/browser`)
+- **Hosting:** [Vercel](https://vercel.com/)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## Local Setup & Commands
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+> **Node Version:** `22.19.0` (matches `buildspec.yml`)
 
-### `npm run build`
+Because this project uses **React 19** with `react-scripts` 5.0.1, install dependencies with `--legacy-peer-deps` to avoid peer dependency conflicts:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install --legacy-peer-deps
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Or for a clean CI-style install:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm ci --legacy-peer-deps
+```
 
-### `npm run eject`
+### Available Scripts
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+| Command | Purpose |
+|---|---|
+| `npm start` | Runs dev server at `http://localhost:3000` |
+| `npm run build` | Creates production bundle in `build/` |
+| `npm test` | Runs tests in watch mode |
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Environment Variables
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Variable | Used In | Purpose |
+|---|---|---|
+| `REACT_APP_MY_NAME` | `Hero.js`, `Navbar.js`, `Footer.js` | Display name (falls back to `"Mohammed Thayyab"`) |
+| `REACT_APP_LINKEDIN_URL` | `Hero.js`, `Footer.js` | LinkedIn profile URL |
+| `REACT_APP_BASE_URL` | `Navbar.js` | Base URL used to build the resume PDF link |
 
-## Learn More
+Environment files:
+- `.env` — shared variables (`REACT_APP_MY_NAME`, `REACT_APP_LINKEDIN_URL`)
+- `.env.development` — `REACT_APP_BASE_URL=http://localhost:3000`
+- `.env.production` — `REACT_APP_BASE_URL=http://my-portfolio-thayyab.s3-website.eu-north-1.amazonaws.com`
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+> **Note:** `.gitignore` only ignores `.env*.local` files, so `.env`, `.env.development`, and `.env.production` are tracked in Git.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## EmailJS (Contact Form)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+The contact form in `src/components/Contact.js` sends emails directly from the browser without a backend server using [EmailJS](https://www.emailjs.com/) (`@emailjs/browser`).
 
-### Analyzing the Bundle Size
+### How It Works
+1. User submits the form (`name`, `email`, `subject`, `message`).
+2. `handleSubmit` calls `emailjs.send(serviceId, templateId, templateParams, publicKey)`.
+3. Success or error feedback is shown using `react-toastify`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### Template Parameters Sent
+Make sure the EmailJS template in the [EmailJS Dashboard](https://dashboard.emailjs.com/) uses these variable names:
+- `{{name}}`
+- `{{email}}`
+- `{{subject}}`
+- `{{message}}`
 
-### Making a Progressive Web App
+### Where to Update Keys / Template
+Currently hardcoded inside `handleSubmit` in `src/components/Contact.js`:
+- `serviceId`: `service_asgf98q`
+- `templateId`: `template_5ltiieq`
+- `publicKey`: `Rd0ThW3oRfq6F11_d`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+If you switch email providers, edit the template, or rotate the public key in EmailJS, update these values in `src/components/Contact.js`.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Content & Asset Map (Where to Update What)
 
-### Deployment
+| What to Update | File / Location | Notes |
+|---|---|---|
+| **Resume PDF** | `public/resume/Mohammed_thayyab_resume_full.pdf` | If you rename the file, update `openResume` in `src/components/Navbar.js` |
+| **Hero / Bio / Specs** | `src/components/Hero.js` | `profileSpecs` array (role, experience, stack, location) and bio |
+| **About Section** | `src/components/AboutMe.js` | Personal summary / highlights |
+| **Work Experience** | `src/components/Experience.js` | Roles, timelines, bullet points |
+| **Featured Projects** | `src/components/Projects.js` | Project cards, tech tags, links, images (`public/images/` or Unsplash URLs) |
+| **Skills** | `src/components/Skills.js` | Skill categories & items |
+| **Contact Info & EmailJS** | `src/components/Contact.js` | Email address, location, and EmailJS IDs |
+| **Theme, Colors & Fonts** | `src/index.css`, `tailwind.config.js`, `public/index.html` | HSL CSS variables in `index.css`; Google Fonts, title & favicon (`/images/fav.png`) in `index.html` |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## Deployment (Vercel)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Hosted on [Vercel](https://vercel.com/) at `https://portfolio-eosin-omega-30.vercel.app/`.
+- **Build Command:** `npm run build` (output directory: `build`)
+- **Install Command:** `npm install --legacy-peer-deps` (or `npm ci --legacy-peer-deps`)
+- **Environment Variables:** Make sure `REACT_APP_MY_NAME`, `REACT_APP_LINKEDIN_URL`, and `REACT_APP_BASE_URL` (`https://portfolio-eosin-omega-30.vercel.app`) are set in Vercel Project Settings (or updated in `.env.production`).
+- *(Legacy)* `buildspec.yml` in the repo root is from the previous AWS CodeBuild/S3 setup and is no longer used.
+
+---
+
+## Housekeeping Notes
+
+- `public/images/png2jpg.zip` is currently in `public/images/` and gets copied into every production `build/` — safe to remove if no longer needed.
+- `package.json` includes both `emailjs-com` and `axios` alongside `@emailjs/browser`, though `Contact.js` only uses `@emailjs/browser`.
