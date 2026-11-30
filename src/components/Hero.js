@@ -1,11 +1,12 @@
 import React from 'react'
 import { Button } from './ui/Button'
-import { ArrowRight, Linkedin, Mail, Terminal } from 'lucide-react'
+import { ArrowRight, Github, Linkedin, Mail, Terminal } from 'lucide-react'
 import { useMount } from '../lib/useMount'
 
 export default function Hero() {
   const mounted = useMount();
   const linkedinUrl = process.env.REACT_APP_LINKEDIN_URL;
+  const githubUrl = process.env.REACT_APP_GITHUB_URL || "https://github.com/thayyab1130";
   const myName = process.env.REACT_APP_MY_NAME || "Mohammed Thayyab";
 
   const profileSpecs = [
@@ -95,6 +96,15 @@ export default function Hero() {
                 </Button>
 
                 <div className="flex items-center gap-2 pl-2">
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="p-2.5 rounded-lg border border-border/80 bg-card/50 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+                  >
+                    <Github className="h-4 w-4" />
+                  </a>
                   {linkedinUrl && (
                     <a
                       href={linkedinUrl}

@@ -1,12 +1,14 @@
-import { Linkedin, Mail } from 'lucide-react';
+import { Github, Linkedin, Mail } from 'lucide-react';
 import React from 'react'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const linkedinUrl = process.env.REACT_APP_LINKEDIN_URL;
+  const githubUrl = process.env.REACT_APP_GITHUB_URL || "https://github.com/thayyab1130";
   const myName = process.env.REACT_APP_MY_NAME || "Mohammed Thayyab";
 
   const socialLinks = [
+    { icon: <Github size={18} />, href: githubUrl, label: "GitHub" },
     ...(linkedinUrl ? [{ icon: <Linkedin size={18} />, href: linkedinUrl, label: "LinkedIn" }] : []),
     { icon: <Mail size={18} />, href: "mailto:thayyab1130@gmail.com", label: "Email" },
   ];
