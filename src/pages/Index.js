@@ -14,7 +14,7 @@ export default function Index() {
   return (
     <div>
         <TechGrid />
-        <ScrollControls />
+        {/* <ScrollControls /> */}
         <Navbar/>
         <Hero/>
         <AboutMe/>
