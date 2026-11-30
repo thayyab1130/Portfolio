@@ -8,7 +8,7 @@ import Skills from '../components/Skills'
 import Contact from '../components/Contact'
 import Footer from '../components/Footer'
 import TechGrid from '../components/TechGrid'
-import { ScrollControls } from '../components/ui/ScrollControls'
+// import { ScrollControls } from '../components/ui/ScrollControls'
 
 export default function Index() {
   return (
